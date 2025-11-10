@@ -310,6 +310,9 @@ export default function Home() {
             <span className="inline-flex animate-fade-in-up items-center rounded-full border border-slate-700/70 bg-slate-900/60 px-4 py-1 text-xs font-semibold uppercase tracking-[0.35em] text-slate-300">
               Nested Learning Demo
             </span>
+            <p className="animate-fade-in-up text-xs font-semibold uppercase tracking-[0.45em] text-slate-400">
+              A product of Chandan AI Labs
+            </p>
             <h1 className="animate-fade-in-up text-4xl font-bold tracking-tight text-slate-50 sm:text-5xl">
               The Amnesiac vs. The Nested Learner
             </h1>

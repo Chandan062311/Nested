@@ -1,5 +1,7 @@
 ## The Amnesiac LLM vs. The Nested Learner
 
+**A product of Chandan AI Labs**
+
 This Next.js experiment contrasts two learning paradigms inspired by the "Nested Learning" paper:
 
 - **The Amnesiac LLM** &mdash; a stateless chat UI that proxies requests to OpenRouter. Clearing the context wipes its memory, demonstrating the limitations of a standard transformer.
