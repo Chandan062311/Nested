@@ -1,36 +1,68 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## The Amnesiac LLM vs. The Nested Learner
+
+This Next.js experiment contrasts two learning paradigms inspired by the "Nested Learning" paper:
+
+- **The Amnesiac LLM** &mdash; a stateless chat UI that proxies requests to OpenRouter. Clearing the context wipes its memory, demonstrating the limitations of a standard transformer.
+- **The Nested Learner** &mdash; a simulated HOPE-style module that performs "self-modifications" by writing new facts to `data/nested-memory.json`, persisting even after the UI resets.
+
+Teach both models the same fake fact (for example: `New fact: A 'Chrono-Wrench' is a sci-fi tool used for repairing time-loops.`), click **Clear Context**, and ask again to see which model remembers.
 
 ## Getting Started
 
-First, run the development server:
+1. Install dependencies:
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+	```bash
+	npm install
+	```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+2. Provide OpenRouter credentials so the amnesiac column can contact a real LLM. The project ships with an `.env.local` stub you can edit directly:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+	```bash
+	OPENROUTER_API_KEY=your-openrouter-key
+	OPENROUTER_MODEL=deepseek/deepseek-chat
+	OPENROUTER_SITE_URL=http://localhost:3000
+	OPENROUTER_APP_TITLE=Nested Learning Demo
+	# optional safety limits
+	OPENROUTER_MAX_OUTPUT_TOKENS=512
+	OPENROUTER_MAX_HISTORY=12
+	```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+	By default the stateless column now targets `deepseek/deepseek-chat`. The optional limits keep each request comfortably under common credit caps; tweak them if you upgrade plans. Without an API key the column surfaces a helpful error, while the nested learner continues to work offline.
 
-## Learn More
+3. Start the development server:
 
-To learn more about Next.js, take a look at the following resources:
+	```bash
+	npm run dev
+	```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+4. Open [http://localhost:3000](http://localhost:3000) and walk through the teaching flow in both columns.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## How the Nested Learner Works
 
-## Deploy on Vercel
+- Incoming messages are processed by `app/api/chat-nested/route.ts`.
+- New facts are extracted, normalized, and written to `data/nested-memory.json` via utility helpers in `lib/memory.ts`.
+- Questions attempt a lookup and return the stored description, simulating a multi-level memory consolidation.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+> **Note:** File system writes are suitable for local demos. If you deploy to a serverless environment (e.g., Vercel), switch the persistence layer to a database or KV store so updates survive across instances.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Scripts
+
+- `npm run dev` &mdash; start the development server.
+- `npm run lint` &mdash; run ESLint.
+- `npm run build` &mdash; create a production build.
+
+## Production checklist
+
+- [x] Animated flash cards now explain the demo flow for new viewers.
+- [x] Default OpenRouter model upgraded to `deepseek/deepseek-chat`.
+- [x] `.env.local` template included for quick credential setup.
+- [x] UI polished with motion, hover states, and gradient accents suitable for launch content.
+
+## Suggested Demo Flow
+
+1. Ask both models: `What is a 'Chrono-Wrench'?`
+2. Teach both: `New fact: A 'Chrono-Wrench' is a sci-fi tool used for repairing time-loops.`
+3. Click **Clear Context** in both columns.
+4. Ask again. The amnesiac column forgets; the nested learner recalls from the persisted file.
+
+This "aha" moment highlights why Nested Learning offers a path beyond stateless transformers.
